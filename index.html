@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>دانلود v2rayN</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: #f9fafb;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 2rem auto;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        h1 {
+            color: #4f46e5;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .version-badge {
+            display: inline-flex;
+            align-items: center;
+            background-color: #f3f4f6;
+            color: #4f46e5;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            margin: 1rem auto;
+            font-size: 1rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .download-btn {
+            display: block;
+            text-align: center;
+            padding: 0.8rem 1.5rem;
+            margin: 0.5rem auto;
+            background-color: #4f46e5;
+            color: white;
+            text-decoration: none;
+            border-radius: 9999px;
+            font-weight: bold;
+            width: 80%;
+            max-width: 300px;
+        }
+
+        .download-btn:hover {
+            background-color: #4338ca;
+        }
+
+        .select-label {
+            margin-top: 1rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .footer {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .footer a {
+            color: #4f46e5;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .select2-container--default .select2-selection--single {
+            border-radius: 12px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 1rem;
+        }
+
+        .select2-container {
+            width: 100% !important;
+            max-width: 400px;
+            margin: 0.75rem auto 0;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .checkbox-container {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1><i class="fas fa-download"></i> دانلود آخرین نسخه v2rayN</h1>
+        <div id="content">
+            <p>در حال دریافت اطلاعات...</p>
+        </div>
+        <div class="footer">
+            توسعه داده شده توسط
+            <a href="https://t.me/dvhost_cloud" target="_blank">DVHOST.CLOUD</a>
+            اطلاعات از
+            <a href="https://github.com/2dust/v2rayN/releases" target="_blank">GitHub Releases</a>
+        </div>
+    </div>
+
+    <!-- کتابخانه‌ها -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        let allReleases = [];
+
+        async function fetchReleases() {
+            try {
+                const res = await fetch("https://api.github.com/repos/2dust/v2rayN/releases");
+                if (!res.ok) throw new Error("دریافت اطلاعات انجام نشد.");
+                const data = await res.json();
+                allReleases = data;
+                const latest = data.find(r => !r.prerelease);
+                renderRelease(latest);
+            } catch (err) {
+                document.getElementById("content").innerHTML = `<p style="color:red">${err.message}</p>`;
+            }
+        }
+
+function renderRelease(release) {
+  const version = release.tag_name;
+  const assets = release.assets;
+
+  let win = "", mac = "", linux = "";
+
+  for (let a of assets) {
+    const name = a.name.toLowerCase();
+    if (!win && name.includes("win") && name.endsWith(".zip")) win = a.browser_download_url;
+    if (!mac && (name.includes("mac") || name.includes("osx") || name.endsWith(".dmg"))) mac = a.browser_download_url;
+    if (!linux && (name.includes("linux") || name.endsWith(".tar.gz"))) linux = a.browser_download_url;
+  }
+
+  let html = `
+    <div class="version-badge"><i class="fas fa-tag"></i> نسخه ${version}</div>
+  `;
+
+  if (win) html += `<a id="winBtn" href="${win}" class="download-btn"><i class="fab fa-windows"></i> دانلود برای Windows</a>`;
+  if (mac) html += `<a id="macBtn" href="${mac}" class="download-btn"><i class="fab fa-apple"></i> دانلود برای macOS</a>`;
+  if (linux) html += `<a id="linuxBtn" href="${linux}" class="download-btn"><i class="fab fa-linux"></i> دانلود برای Linux</a>`;
+
+  html += `
+    <div class="checkbox-container">
+      <input type="checkbox" id="showBetaCheckbox" onchange="renderVersionList()" />
+      <label for="showBetaCheckbox">نمایش نسخه‌های بتا</label>
+    </div>
+
+    <div class="select-label">نسخه‌های قبلی :</div>
+    <select id="oldVersionsSelect">
+      <option value="">— انتخاب نسخه قدیمی —</option>
+    </select>
+  `;
+
+  document.getElementById("content").innerHTML = html;
+
+  // فعال‌سازی Select2 و لیست نسخه‌ها
+  setTimeout(() => {
+    $('#oldVersionsSelect').select2({
+      placeholder: "انتخاب نسخه قدیمی",
+      dir: "rtl",
+      width: "resolve"
+    });
+
+    renderVersionList();
+  }, 0);
+}
+
+
+
+function renderVersionList() {
+  const showBeta = document.getElementById("showBetaCheckbox").checked;
+  const dropdown = document.getElementById("oldVersionsSelect");
+  const seen = new Set();
+
+  let html = `<option value="">— انتخاب نسخه قدیمی —</option>`;
+  allReleases.forEach((r, index) => {
+    const version = r.tag_name;
+    if (seen.has(version)) return;
+    seen.add(version);
+
+    const asset = r.assets.find(a => a.name.toLowerCase().includes("win") && a.name.endsWith(".zip"));
+    if (!asset) return;
+
+    const isBeta = r.prerelease;
+    const date = new Date(r.published_at).toLocaleDateString("fa-IR");
+
+    if (!showBeta && isBeta) return;
+
+    html += `<option value="${index}">${version} - ${date}${isBeta ? " (بتا)" : ""}</option>`;
+  });
+
+  dropdown.innerHTML = html;
+
+  // Reinitialize select2
+  $('#oldVersionsSelect').off().select2({
+    placeholder: "انتخاب نسخه قدیمی",
+    dir: "rtl",
+    width: "resolve"
+  });
+
+  $('#oldVersionsSelect').on("change", function () {
+    const index = parseInt(this.value);
+    if (!isNaN(index)) {
+      const r = allReleases[index];
+
+      // فقط لینک‌ها و نسخه را آپدیت کن، کل DOM را پاک نکن
+      document.querySelector(".version-badge").innerHTML = `<i class="fas fa-tag"></i> نسخه ${r.tag_name}`;
+
+      const win = r.assets.find(a => a.name.toLowerCase().includes("win") && a.name.endsWith(".zip"));
+      const mac = r.assets.find(a => a.name.toLowerCase().includes("mac") || a.name.toLowerCase().includes("osx") || a.name.endsWith(".dmg"));
+      const linux = r.assets.find(a => a.name.toLowerCase().includes("linux") || a.name.endsWith(".tar.gz"));
+
+      if (win) document.getElementById("winBtn")?.setAttribute("href", win.browser_download_url);
+      if (mac) document.getElementById("macBtn")?.setAttribute("href", mac.browser_download_url);
+      if (linux) document.getElementById("linuxBtn")?.setAttribute("href", linux.browser_download_url);
+    }
+  });
+}
+
+
+
+
+        document.addEventListener("DOMContentLoaded", fetchReleases);
+    </script>
+</body>
+
+</html>
